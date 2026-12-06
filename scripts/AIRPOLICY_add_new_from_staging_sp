@@ -1,0 +1,45 @@
+INSERT INTO public.airpolicy (
+    topic,
+    detail,
+    gcn,
+    division_id,
+    smid,
+    country,
+    lcn,
+    obt,
+    gds,
+    last_updated,
+    updated_by,
+    --traveler_type_id,
+    --traveler_type,
+    sp_id,
+    created_at,
+    created_by
+)
+SELECT DISTINCT ON (s.sp_id)
+    s.topic,
+    s.detail,
+    s.gcn,
+    s.division_id,
+    s.smid,
+    CASE 
+        WHEN s.country IS NOT NULL AND TRIM(s.country) <> '' AND TRIM(s.country) NOT LIKE '{%}' 
+        THEN '{' || TRIM(BOTH '{}' FROM TRIM(s.country)) || '}'
+        ELSE s.country
+    END AS country,
+    s.lcn,
+    s.obt,
+    s.gds,
+    s.last_updated,
+    s.updated_by,
+    --s.traveler_type_id,
+    --s.traveler_type,
+    s.sp_id,
+    COALESCE(s.created_at, NOW()),
+    s.created_by
+FROM public.airpolicy_staging s
+LEFT JOIN public.airpolicy p
+    ON p.sp_id = s.sp_id
+WHERE p.sp_id IS NULL
+  AND s.sp_id IS NOT NULL
+ORDER BY s.sp_id, s.last_updated DESC NULLS LAST;
