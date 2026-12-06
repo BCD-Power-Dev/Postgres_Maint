@@ -1,13 +1,8 @@
-## Purpose
-Python script to convert existing HTML in details column in OKB Policy to markdown for uploading to ASK tables
-
-Create a conversion folder location that will store a copy of the export as "raw_data" (this is the exact name in the python script, or change the scripts to suite. )
-After downloading csv export from sharepoint, copy and paste the exported file into the desiganated folder. Remove the schema if applicable to expose column headers.
-
-## Python 
-Make sure the python file is saved in the same folder
-
-### clean_csv.py
+-- Python script to convert existing HTML in details column in OKB Policy to markdown for uploading to ASK tables
+-- Create a conversion folder location that will store a copy of the export as "raw_data" (this is the exact name in the python script, or change the scripts to suite. )
+-- After downloading csv export from sharepoint, copy and paste the exported file into the desiganated folder. Remove the schema if applicable to expose column headers.
+-- Make sure the python file is saved in the same folder
+-- clean_csv.py
 ```py
 import re
 import pandas as pd
@@ -49,19 +44,9 @@ df.to_csv("clean_markdown_data.csv", index=False)
 
 ```
 
-Open Terminal (windows)
-
-```bash
-cd C:\Users\YourName\Desktop\csv_cleanup
-```
-
-Instal any library needed
-
-```bash
-pip install pandas markdownify beautifulsoup4
-```
-
-Run the script
-```bash
-python clean_csv.py
-```
+--Open Terminal (windows)
+-- cd C:\Users\YourName\Desktop\csv_cleanup
+-- Instal any library needed
+-- pip install pandas markdownify beautifulsoup4
+-- Run the script
+--python clean_csv.py
