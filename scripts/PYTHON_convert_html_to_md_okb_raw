@@ -1,0 +1,67 @@
+## Purpose
+Python script to convert existing HTML in details column in OKB Policy to markdown for uploading to ASK tables
+
+Create a conversion folder location that will store a copy of the export as "raw_data" (this is the exact name in the python script, or change the scripts to suite. )
+After downloading csv export from sharepoint, copy and paste the exported file into the desiganated folder. Remove the schema if applicable to expose column headers.
+
+## Python 
+Make sure the python file is saved in the same folder
+
+### clean_csv.py
+```py
+import re
+import pandas as pd
+from bs4 import BeautifulSoup
+from markdownify import markdownify as md
+
+df = pd.read_csv("raw_data.csv")
+
+def html_to_markdown(text):
+    if pd.isna(text):
+        return text
+
+    # 1. Replace non-breaking spaces (\xa0) with standard spaces
+    raw_html = str(text).replace("\xa0", " ")
+
+    # 2. Unwrap styling <span> and empty wrapper <div> tags so inline formatting stays clean
+    soup = BeautifulSoup(raw_html, "html.parser")
+    for tag in soup.find_all(["span", "div"]):
+        tag.unwrap()
+
+    # 3. Convert to Markdown with 2-space nested list indentation
+    converted = md(
+        str(soup),
+        heading_style="ATX",
+        bullets="-",
+        sub_list_indent=2,
+        strip=["script", "style"]
+    )
+
+    # 4. Clean up trailing spaces and extra blank lines
+    lines = [line.rstrip() for line in converted.splitlines()]
+    cleaned = "\n".join(lines)
+    cleaned = re.sub(r"\n{3,}", "\n\n", cleaned)
+
+    return cleaned.strip()
+
+df["notes"] = df["notes"].apply(html_to_markdown)
+df.to_csv("clean_markdown_data.csv", index=False)
+
+```
+
+Open Terminal (windows)
+
+```bash
+cd C:\Users\YourName\Desktop\csv_cleanup
+```
+
+Instal any library needed
+
+```bash
+pip install pandas markdownify beautifulsoup4
+```
+
+Run the script
+```bash
+python clean_csv.py
+```
