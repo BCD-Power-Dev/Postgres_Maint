@@ -1,0 +1,26 @@
+UPDATE public.airpolicy p
+SET 
+    topic = s.topic,
+    detail = s.detail,
+    gcn = s.gcn,
+    division_id = s.division_id,
+    smid = s.smid,
+    country = s.country,
+    lcn = s.lcn,
+    obt = s.obt,
+    gds = s.gds,
+    --traveler_type_id = s.traveler_type_id,
+    --traveler_type = s.traveler_type,
+    last_updated = s.last_updated,
+    updated_by = s.updated_by,
+    created_by = COALESCE(s.created_by, p.created_by)
+FROM (
+    SELECT DISTINCT ON (sp_id) *
+    FROM public.airpolicy_staging
+    ORDER BY sp_id, last_updated DESC NULLS LAST
+) s
+WHERE p.sp_id = s.sp_id
+  AND (
+      p.last_updated IS NULL 
+      OR s.last_updated > p.last_updated
+  );
